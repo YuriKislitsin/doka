@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkdoka=self.webpackChunkdoka||[]).push([["3220"],{1912(a){a.exports=JSON.parse('{"blogBasePath":"/doka/blog","blogTitle":"Blog","authorsListPath":"/doka/blog/authors"}')}}]);
