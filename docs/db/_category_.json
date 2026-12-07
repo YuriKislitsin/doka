@@ -1,6 +1,6 @@
 {
-  "label": "linux",
-  "position": 3,
+  "label": "db",
+  "position": 6,
   "link": {
     "type": "generated-index"
   }
