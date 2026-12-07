@@ -20,14 +20,17 @@ sidebar_position: 1
 
 
 ```kubectl logs -n ingress-nginx -l app.kubernetes.io/component=controller --tail=50```
-— логи
+— logs
 
 
 ```kubectl delete pod hello```
-— удаление пода
+— delete pods
 
 
 
+```kubectl describe pod hello```
+— describe pod config 
 
 
-
+```kubectl exec hello -- date```
+—  command "date" inside container
