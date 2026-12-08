@@ -14,5 +14,21 @@ sidebar_position: 8
 
 
 ```docker push username/image:latest```
-—  push iamge to docker hub images registry.
+—  push image to docker hub images registry.
+
+
+```docker tag hello-world-x86:latest londodocker/hello-world:0.1```
+— tag
+
+
+```docker push username/image:0.1```
+— push to docker hub
+
+
+```docker pull londodocker/k8sphp:latest```
+
+
+```docker run -d --name hello-world -p 8080:80 --platform linux/amd64 londodocker/hello-world-x86:0.1```
+— run & push
+
 
