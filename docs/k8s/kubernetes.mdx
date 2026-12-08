@@ -51,3 +51,31 @@ sidebar_position: 15
 
 ```kubectl replace -f pod.yaml```
 
+
+
+## Pull image with yaml manifest
+
+If public image — if repo public londodocker/hello-world публичный, никаких дополнительных настроек не нужно, Kubernetes скачает образ анонимно.
+
+If privave image — if repo private, then imagePullSecret:
+
+
+```bash
+kubectl create secret docker-registry regcred \
+  --docker-server=https://index.docker.io/v1/ \
+  --docker-username=<user> \
+  --docker-password=<pass> \
+  -n demo
+```
+
+And in manifest:
+
+
+```yaml
+spec:
+  imagePullSecrets:
+    - name: regcred
+  containers:
+    - name: hello
+      image: londodocker/hello-world:0.1
+```
