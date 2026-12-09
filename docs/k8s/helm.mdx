@@ -5,15 +5,16 @@ sidebar_position: 11
 # Helm
 
 
+```helm list``` — задеплоенные хелмы
 
+```helm search hub``` — показать хелм чарт из общего списка
+```helm search repo``` — helm chart из добавленных репо
 
+```helm create MyChart``` — сделать скелет helm chart в директории MyChart
+```helm package Chart/``` — запаковать Helm Chart в архив tgz
+```helm install app2 App-HelmChart.tgz``` — задеплоить из архива
 
-
-Helm
-
-
-
-
-
+```helm repo add bitnami``` — добавить хелм чарт от bitnami
+```helm install my_website bitnami/apache -f my_values.yaml``` — задеплоить хелм чарт битнами с нашими переменными
 
 
