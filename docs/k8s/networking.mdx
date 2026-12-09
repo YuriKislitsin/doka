@@ -20,3 +20,49 @@ sidebar_position: 18
 — listen and establish ports
 
 
+# Port-forwarding in background
+Запуск в фоне, оба проброса сразу:
+
+```bash
+nohup kubectl port-forward my-app 5555:80 --address 0.0.0.0 > /tmp/pf-5555.log 2>&1 &
+nohup kubectl port-forward my-app 5556:8080 --address 0.0.0.0 > /tmp/pf-5556.log 2>&1 &
+```
+
+Терминал остаётся свободным, проброс живёт, пока ты не остановишь его.
+
+Проверить, что работает:
+
+```bash
+pgrep -af "port-forward"
+curl localhost:5555
+```
+
+Выключить все пробросы одной командой:
+
+```bash
+pkill -f "kubectl port-forward"
+```
+
+Выключить только один:
+
+```bash
+pkill -f "port-forward my-app 5555:80"
+```
+
+Если проброс не поднялся, смотри лог: `cat /tmp/pf-5555.log`.
+
+Если хочешь короче, добавь функции в `~/.bashrc`:
+
+```bash
+pfu() { nohup kubectl port-forward "$1" "$2" --address 0.0.0.0 > /tmp/pf-"${2%%:*}".log 2>&1 & }
+pfd() { pkill -f "kubectl port-forward"; }
+```
+
+Потом:
+
+```bash
+source ~/.bashrc
+pfu my-app 5555:80    # запустить
+pfu my-app 5556:8080  # запустить второй
+pfd                   # выключить все
+```
