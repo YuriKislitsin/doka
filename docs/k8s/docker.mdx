@@ -32,3 +32,134 @@ sidebar_position: 5
 — run & push
 
 
+
+
+## Networking
+
+Основные команды Docker для настройки сети.
+
+**Просмотр**
+
+```bash
+docker network ls                      # список сетей
+docker network inspect mynet           # подробности: подсеть, контейнеры, IP
+docker port app                        # какие порты проброшены у контейнера
+```
+
+**Создание сети**
+
+```bash
+docker network create mynet
+docker network create --driver bridge --subnet 172.30.0.0/16 --gateway 172.30.0.1 mynet
+docker network create --internal isolated   # без выхода в интернет
+```
+
+**Запуск контейнера в сети**
+
+```bash
+docker run -d --name app --network mynet nginx
+docker run -d --name db --network mynet --network-alias database postgres
+docker run -d --name app2 --network mynet --ip 172.30.0.10 nginx   # свой IP (нужна --subnet)
+docker run -d --network host nginx     # сеть хоста (только Linux)
+docker run -d --network none nginx     # без сети
+```
+
+**Подключение и отключение работающего контейнера**
+
+```bash
+docker network connect mynet app
+docker network connect --ip 172.30.0.20 mynet app
+docker network disconnect mynet app
+```
+
+**Порты**
+
+```bash
+docker run -d -p 8080:80 nginx                    # хост 8080 → контейнер 80
+docker run -d -p 127.0.0.1:8080:80 nginx          # только локальный доступ
+docker run -d -p 8080:80/udp nginx                # UDP
+docker run -d -P nginx                            # все EXPOSE-порты на случайные
+```
+
+**DNS и хосты**
+
+```bash
+docker run -d --dns 8.8.8.8 nginx
+docker run -d --add-host myhost:192.168.1.10 nginx
+docker run -d --hostname web1 nginx
+```
+
+**Проверка связи**
+
+```bash
+docker exec app ping -c 3 db           # по имени контейнера (в одной пользовательской сети)
+docker exec app getent hosts db
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' app   # IP контейнера
+```
+
+**Очистка**
+
+```bash
+docker network rm mynet
+docker network prune                   # удалить все неиспользуемые сети
+```
+
+Важно: по имени контейнеры видят друг друга только в пользовательской сети (созданной через `docker network create`), в стандартной `bridge` имена не резолвятся.
+
+Если нужно что-то конкретное, например macvlan, сеть в docker-compose или настройка iptables, скажи, дам отдельно.
+
+
+Порты в Docker открываются при создании контейнера флагом `-p`.
+
+**При запуске**
+
+```bash
+docker run -d --name web -p 8080:80 nginx              # хост 8080 → контейнер 80
+docker run -d -p 127.0.0.1:8080:80 nginx               # только с локальной машины
+docker run -d -p 8080:80 -p 8443:443 nginx             # несколько портов
+docker run -d -p 5000-5010:5000-5010 myimage           # диапазон
+docker run -d -p 5353:53/udp myimage                   # UDP
+docker run -d -P nginx                                 # все EXPOSE-порты на случайные
+```
+
+Формат: `-p ПОРТ_НА_ХОСТЕ:ПОРТ_В_КОНТЕЙНЕРЕ`.
+
+**Проверка**
+
+```bash
+docker port web
+ss -tlnp | grep 8080
+curl localhost:8080
+```
+
+**В docker-compose.yml**
+
+```yaml
+services:
+  web:
+    image: nginx
+    ports:
+      - "8080:80"
+      - "127.0.0.1:9000:9000"
+```
+
+Потом `docker compose up -d`.
+
+**Открыть порт у уже запущенного контейнера**
+
+Нельзя, порты задаются только при создании. Нужно пересоздать контейнер:
+
+```bash
+docker stop web && docker rm web
+docker run -d --name web -p 8080:80 nginx
+```
+
+Данные в томах (`-v`) при этом сохранятся, а внутри самого контейнера пропадут.
+
+**Важные нюансы**
+
+- `EXPOSE` в Dockerfile порт не открывает, это только подсказка. Наружу порт выставляет `-p`.
+- Приложение внутри контейнера должно слушать `0.0.0.0`, а не `127.0.0.1`, иначе порт не откроется.
+- Docker обходит правила `ufw`: порт, опубликованный через `-p`, доступен снаружи, даже если `ufw` его закрывает. Чтобы закрыть доступ, привязывай к localhost: `-p 127.0.0.1:8080:80`.
+
+Если порт нужно открыть именно в файрволе хоста (`ufw` или `iptables`), напиши, дам команды.
