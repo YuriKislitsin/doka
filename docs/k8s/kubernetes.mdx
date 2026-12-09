@@ -71,7 +71,8 @@ kubectl create secret docker-registry regcred \
 And in manifest:
 
 
-```yaml
+```
+yaml
 spec:
   imagePullSecrets:
     - name: regcred
@@ -83,4 +84,32 @@ spec:
 
 
 
-#
+# Rollout 
+
+kubectl rollout управляет обновлениями (раскаткой) деплойментов: следит за ходом, откатывает, перезапускает.
+
+Основные команды
+
+```
+bash
+k rollout status deployment yk-deploy      # ждёт и показывает ход обновления
+k rollout history deployment yk-deploy     # история ревизий
+k rollout undo deployment yk-deploy        # откат на предыдущую версию
+k rollout undo deployment yk-deploy --to-revision=2   # откат на конкретную ревизию
+k rollout restart deployment yk-deploy     # перезапустить все поды (по очереди)
+k rollout pause deployment yk-deploy       # приостановить раскатку
+k rollout resume deployment yk-deploy      # продолжить
+```
+
+Как это работает
+
+При изменении шаблона пода (образ, переменные, ресурсы) деплоймент создаёт новый ReplicaSet и постепенно переносит в него поды, а старый уменьшает. Это и есть rollout. Каждое такое изменение = новая ревизия. Масштабирование (scale) ревизию не создаёт.
+
+Типичный сценарий
+
+```
+bash
+k set image deployment yk-deploy nginx=nginx:1.27   # меняем образ
+k rollout status deployment yk-deploy               # смотрим, как катится
+k rollout history deployment yk-deploy              # видим ревизии
+k rollout undo deployment yk-deploy       ```
