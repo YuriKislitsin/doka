@@ -7,9 +7,18 @@ sidebar_position: 17
 
 
 
+```
+minikube start -p training-1 --cpus 2 --memory 4096
+minikube start -p training-2 --cpus 2 --memory 4096
+```
+— start two clusters
 
-Minicube
 
+
+
+```minikube delete -p training-2
+minikube start -p training --nodes 2 --cpus 2 --memory 4096```
+— start 2 nodes in 1 minikube
 
 
 
