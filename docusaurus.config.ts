@@ -41,6 +41,18 @@ const config: Config = {
     locales: ['en'],
   },
 
+  themes: [
+  [
+    require.resolve("@easyops-cn/docusaurus-search-local"),
+    {
+      hashed: true,
+      language: ["en", "ru"],
+      indexDocs: true,
+      indexBlog: true,
+	    },
+	  ],
+	],
+
   presets: [
     [
       'classic',
