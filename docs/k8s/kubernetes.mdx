@@ -113,3 +113,13 @@ k set image deployment yk-deploy nginx=nginx:1.27   # меняем образ
 k rollout status deployment yk-deploy               # смотрим, как катится
 k rollout history deployment yk-deploy              # видим ревизии
 k rollout undo deployment yk-deploy       ```
+
+
+
+
+
+```kubectl set image deployment/yk-deploy hello-world-mac-arm64=londodocker/hello-world-mac-arm64:0.1 ```
+
+— replace image in deploy 
+
+
